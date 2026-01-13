@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SAMS — Role-Based Attendance System</title>
+      <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+<section id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-hero">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>SAMS</h1>
+          <p>Role-Based Attendance System (HTML/CSS/JS)</p>
+        </div>
+      </div>
+      <div class="muted">This prototype includes 3 roles:</div>
+      <ul>
+        <li><b>Admin</b>: manage students/teachers + view reports</li>
+        <li><b>Teacher</b>: mark attendance by date</li>
+        <li><b>Student</b>: view own attendance only</li>
+      </ul>
+      <div class="note">
+        Demo IDs (no passwords):<br/>
+        • Admin ID: <b>admin</b><br/>
+        • Teacher ID: <b>t101</b> (any from t101–t120)<br/>
+        • Student Roll No: <b>ds251054</b> (Yasir Ali)
+      </div>
+    </div>
+
+    <div class="login-form">
+      <h2 style="margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:10px">
+        <span class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 11c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Login
+      </h2>
+
+      <div style="margin-bottom:10px">
+        <label>Select Role</label>
+        <select id="loginRole">
+          <option value="admin">Admin</option>
+          <option value="teacher">Teacher</option>
+          <option value="student">Student</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <label id="loginIdLabel">Admin ID</label>
+        <input id="loginId" class="input" placeholder="Enter ID..." />
+        <div class="muted" id="loginHint" style="margin-top:6px">Try: admin</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="btnLogin">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M10 17l5-5-5-5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h11" stroke-width="1.9" stroke-linecap="round"/><path d="M20 4v16" stroke-width="1.4" stroke-linecap="round" opacity=".35"/></svg>
+          </span>
+          Login
+        </button>
+
+        <button class="btn secondary" id="btnSeedAll">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4V4Z" stroke-width="1.7"/><path d="M8 12h8" stroke-width="1.7" stroke-linecap="round"/><path d="M12 8v8" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          Load Demo Data
+        </button>
+      </div>
+
+      <div class="muted" style="margin-top:10px" id="loginMsg"></div>
+    </div>
+  </div>
+  <div class="login-footer">
+    <p>Developed by Muhammad Bilal | Muhammad Yasir | Muhammad Hammad | Salman Khubaib</p>
+</div>
+</section>
+
+<!-- APP -->
+<section id="appShell" class="app hidden">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1 style="margin:0;font-size:14px">SAMS</h1>
+        <p style="margin:2px 0 0" class="muted" id="whoami">—</p>
+      </div>
+    </div>
+
+    <nav class="nav" id="navArea"></nav>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-head" style="margin-bottom:6px">
+        <h2 style="margin:0">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </span>
+          Quick Actions
+        </h2>
+      </div>
+      <p class="muted">Data is stored in <b>LocalStorage</b>.</p>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn secondary" id="btnExport">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v10" stroke-width="1.9" stroke-linecap="round"/><path d="M8 9l4 4 4-4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v6h16v-6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          Export JSON
+        </button>
+        <button class="btn danger" id="btnLogout">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M10 17l-5-5 5-5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10" stroke-width="1.9" stroke-linecap="round"/><path d="M19 4v16" stroke-width="1.4" stroke-linecap="round" opacity=".35"/></svg>
+          </span>
+          Logout
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div class="left">
+        <div class="title" id="pageTitle">Dashboard</div>
+        <div class="subtitle" id="pageSubtitle">—</div>
+      </div>
+      <div class="right">
+        <input class="input" id="globalSearch" placeholder="Quick search (roll/name/section)..." />
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="page-dashboard" class="page">
+      <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <h2 style="margin:0">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 13h6V4H4v9Zm10 7h6V4h-6v16ZM4 20h6v-5H4v5Z" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </span>
+              Overview
+            </h2>
+            <div class="meta">
+              <span class="chip" id="dashChipRange">Last 15 days</span>
+              <span class="chip" id="dashChipRole">—</span>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat blue">
+              <div class="mini" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 21v-2a4 4 0 0 0-3-3.87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="M16 3.13a4 4 0 0 1 0 7.75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/></svg>
+              </div>
+              <div>
+                <div class="k">Total Students</div>
+                <div class="v" id="statTotalStudents">0</div>
+              </div>
+            </div>
+
+            <div class="stat green">
+              <div class="mini" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="k">Today Present</div>
+                <div class="v" id="statTodayPresent">0</div>
+              </div>
+            </div>
+
+            <div class="stat yellow">
+              <div class="mini" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4" stroke-width="1.9" stroke-linecap="round"/><path d="M12 17h.01" stroke-width="2.6" stroke-linecap="round"/><path d="M10.3 3.1 2.3 17a2 2 0 0 0 1.7 3h16a2 2 0 0 0 1.7-3l-8-13.9a2 2 0 0 0-3.4 0Z" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="k">Today Absent</div>
+                <div class="v" id="statTodayAbsent">0</div>
+              </div>
+            </div>
+
+            <div class="stat red">
+              <div class="mini" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v10l7 4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="k">Today Attendance %</div>
+                <div class="v" id="statTodayPct">0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard content to remove empty space -->
+        <div class="card">
+          <div class="dash">
+            <div class="dash-left">
+              <div class="card">
+                <div class="card-head">
+                  <h2 style="margin:0">
+                    <span class="ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5" stroke-width="1.7" stroke-linecap="round"/><path d="M4 19h16" stroke-width="1.7" stroke-linecap="round"/><path d="M7 15l3-3 3 2 5-6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    Attendance Trend
+                  </h2>
+                  <div class="meta">
+                    <span class="pill"><span class="dot info"></span>Last 15 days</span>
+                  </div>
+                </div>
+                <div class="chart"><canvas id="chartLine" width="900" height="260"></canvas></div>
+                <div class="muted" id="lineMeta" style="margin-top:10px">—</div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2 style="margin:0">
+                    <span class="ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M3 12h18" stroke-width="1.7" stroke-linecap="round"/><path d="M7 12v8" stroke-width="1.9" stroke-linecap="round"/><path d="M12 12v6" stroke-width="1.9" stroke-linecap="round"/><path d="M17 12v4" stroke-width="1.9" stroke-linecap="round"/></svg>
+                    </span>
+                    Section Breakdown
+                  </h2>
+                  <div class="meta">
+                    <span class="pill"><span class="dot ok"></span>Present</span>
+                    <span class="pill"><span class="dot bad"></span>Absent</span>
+                  </div>
+                </div>
+                <div class="chart"><canvas id="chartBar" width="900" height="260"></canvas></div>
+                <div class="muted" id="barMeta" style="margin-top:10px">—</div>
+              </div>
+            </div>
+
+            <div class="dash-right">
+              <div class="card">
+                <div class="card-head">
+                  <h2 style="margin:0">
+                    <span class="ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 1 1-9-9" stroke-width="1.8" stroke-linecap="round"/><path d="M22 2l-10 10" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    </span>
+                    Present vs Absent
+                  </h2>
+                  <div class="meta">
+                    <span class="chip" id="donutChip">Today</span>
+                  </div>
+                </div>
+                <div class="chart" style="height:260px">
+                  <canvas id="chartDonut" width="500" height="260"></canvas>
+                </div>
+                <div class="muted" id="donutMeta" style="margin-top:10px">—</div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2 style="margin:0">
+                    <span class="ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M8 21h8" stroke-width="1.7" stroke-linecap="round"/><path d="M12 17V3" stroke-width="1.7" stroke-linecap="round"/><path d="M7 7h10" stroke-width="1.7" stroke-linecap="round"/><path d="M7 11h10" stroke-width="1.7" stroke-linecap="round"/><path d="M7 15h10" stroke-width="1.7" stroke-linecap="round"/></svg>
+                    </span>
+                    Profile & Tasks
+                  </h2>
+                </div>
+
+                <div class="profilebox" style="margin-bottom:12px">
+                  <div class="avatar" id="avatarInitials">YA</div>
+                  <div>
+                    <div class="pname" id="profileName">—</div>
+                    <div class="prole" id="profileRole">—</div>
+                    <div class="muted" id="profileMini">—</div>
+                  </div>
+                </div>
+
+                <div class="todo" id="todoList">
+                  <!-- filled by JS -->
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2 style="margin:0">
+                    <span class="ico" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l3 6 6 1-4.5 4.3L17 21l-5-2.7L7 21l1.5-6.7L4 10l6-1 2-6Z" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                    </span>
+                    Top Students (15 days)
+                  </h2>
+                </div>
+                <div style="overflow:auto">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th style="width:70px">Rank</th>
+                        <th>Student</th>
+                        <th style="width:120px">Section</th>
+                        <th style="width:120px">Attendance</th>
+                      </tr>
+                    </thead>
+                    <tbody id="topStudentsTbody">
+                      <tr><td colspan="4" class="muted">—</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <h2 style="margin:0 0 10px">
+                  <span class="ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16" stroke-width="1.7" stroke-linecap="round"/><path d="M4 12h10" stroke-width="1.7" stroke-linecap="round"/><path d="M4 18h16" stroke-width="1.7" stroke-linecap="round"/><path d="M17 10l3 2-3 2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  Recent Activity
+                </h2>
+                <div class="muted" id="recentActivity">No activity yet.</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- STUDENTS (Admin only) -->
+    <section id="page-students" class="page hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 8v6" stroke-width="1.8" stroke-linecap="round"/><path d="M17 11h6" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            Add Student
+          </h2>
+          <div class="row">
+            <div class="col4">
+              <label>Roll No</label>
+              <input class="input" id="stRoll" placeholder="e.g., ds251999" />
+            </div>
+            <div class="col4">
+              <label>Name</label>
+              <input class="input" id="stName" placeholder="e.g., Yasir Ali" />
+            </div>
+            <div class="col4">
+              <label>Section</label>
+              <input class="input" id="stSection" placeholder="e.g., BSDS-1A" />
+            </div>
+            <div class="col12 actions" style="margin-top:6px">
+              <button class="btn" id="btnAddStudent">Add Student</button>
+              <button class="btn danger" id="btnResetAll">Reset All Data</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4V4Z" stroke-width="1.7"/><path d="M8 8h8" stroke-width="1.7" stroke-linecap="round"/><path d="M8 12h8" stroke-width="1.7" stroke-linecap="round"/><path d="M8 16h6" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            Students List
+          </h2>
+          <p class="muted">Use the top search to filter.</p>
+          <div style="margin-top:10px; overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:180px">Roll</th>
+                  <th>Name</th>
+                  <th style="width:160px">Section</th>
+                  <th style="width:220px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEACHERS (Admin only) -->
+    <section id="page-teachers" class="page hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M22 12a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v5Z" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 21h8" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            Add Teacher
+          </h2>
+          <div class="row">
+            <div class="col4">
+              <label>Teacher ID</label>
+              <input class="input" id="tcId" placeholder="e.g., t121" />
+            </div>
+            <div class="col6">
+              <label>Name</label>
+              <input class="input" id="tcName" placeholder="e.g., Sir Ahmed" />
+            </div>
+            <div class="col4">
+              <label>Department (optional)</label>
+              <input class="input" id="tcDept" placeholder="e.g., CS" />
+            </div>
+            <div class="col12 actions" style="margin-top:6px">
+              <button class="btn" id="btnAddTeacher">Add Teacher</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16" stroke-width="1.7" stroke-linecap="round"/><path d="M4 12h16" stroke-width="1.7" stroke-linecap="round"/><path d="M4 18h16" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            Teachers List
+          </h2>
+          <div style="margin-top:10px; overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:140px">Teacher ID</th>
+                  <th>Name</th>
+                  <th style="width:160px">Department</th>
+                  <th style="width:220px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="teachersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE (Teacher + Admin) -->
+    <section id="page-attendance" class="page hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M8 2v3" stroke-width="1.7" stroke-linecap="round"/><path d="M16 2v3" stroke-width="1.7" stroke-linecap="round"/><path d="M4 6h16" stroke-width="1.7" stroke-linecap="round"/><path d="M6 6v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 14l2 2 4-5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            Mark Attendance
+          </h2>
+
+          <div class="row">
+            <div class="col4">
+              <label>Select Date</label>
+              <input class="input" type="date" id="attDate" />
+            </div>
+            <div class="col4">
+              <label>Filter by Section (optional)</label>
+              <input class="input" id="attSectionFilter" placeholder="e.g., BSDS-1A" />
+            </div>
+            <div class="col4 actions" style="align-items:end">
+              <button class="btn secondary" id="btnLoadAttendance">Load Students</button>
+              <button class="btn" id="btnSaveAttendance">Save Attendance</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:180px">Roll</th>
+                  <th>Name</th>
+                  <th style="width:160px">Section</th>
+                  <th style="width:260px">Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTbody"></tbody>
+            </table>
+          </div>
+
+          <p class="muted" style="margin-top:10px">
+            Saved per <b>roll + date</b>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS (Admin only) -->
+    <section id="page-reports" class="page hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4V4Z" stroke-width="1.7"/><path d="M8 18v-6" stroke-width="1.9" stroke-linecap="round"/><path d="M12 18v-10" stroke-width="1.9" stroke-linecap="round"/><path d="M16 18v-3" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </span>
+            Attendance Report (Admin)
+          </h2>
+          <div class="row">
+            <div class="col4">
+              <label>Select Student</label>
+              <select id="repStudent" class="input"></select>
+            </div>
+            <div class="col4">
+              <label>From</label>
+              <input type="date" id="repFrom" class="input" />
+            </div>
+            <div class="col4">
+              <label>To</label>
+              <input type="date" id="repTo" class="input" />
+            </div>
+            <div class="col12 actions" style="margin-top:6px">
+              <button class="btn" id="btnGenerateReport">Generate</button>
+              <button class="btn secondary" id="btnClearReport">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Summary</h2>
+          <div class="actions" style="margin-bottom:10px">
+            <div class="pill"><span class="dot info"></span> Total: <b id="repTotal">0</b></div>
+            <div class="pill"><span class="dot ok"></span> Present: <b id="repPresents">0</b></div>
+            <div class="pill"><span class="dot bad"></span> Absent: <b id="repAbsents">0</b></div>
+            <div class="pill"><span class="dot warn"></span> %: <b id="repPct">0%</b></div>
+          </div>
+
+          <div style="overflow:auto">
+            <table>
+              <thead><tr><th style="width:140px">Date</th><th>Status</th></tr></thead>
+              <tbody id="reportTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY ATTENDANCE (Student only) -->
+    <section id="page-my" class="page hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 11c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4Z" stroke-width="1.7"/><path d="M4 21v-2c0-2.8 3.6-5 8-5s8 2.2 8 5v2" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            My Attendance (Student)
+          </h2>
+          <p class="muted" id="myInfo">—</p>
+          <div class="row" style="margin-top:10px">
+            <div class="col6">
+              <label>From</label>
+              <input type="date" id="myFrom" class="input" />
+            </div>
+            <div class="col6">
+              <label>To</label>
+              <input type="date" id="myTo" class="input" />
+            </div>
+            <div class="col12 actions" style="margin-top:6px">
+              <button class="btn" id="btnGenerateMy">Generate</button>
+              <button class="btn secondary" id="btnClearMy">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Summary</h2>
+          <div class="actions" style="margin-bottom:10px">
+            <div class="pill"><span class="dot info"></span> Total: <b id="myTotal">0</b></div>
+            <div class="pill"><span class="dot ok"></span> Present: <b id="myPresents">0</b></div>
+            <div class="pill"><span class="dot bad"></span> Absent: <b id="myAbsents">0</b></div>
+            <div class="pill"><span class="dot warn"></span> %: <b id="myPct">0%</b></div>
+          </div>
+
+          <div style="overflow:auto">
+            <table>
+              <thead><tr><th style="width:140px">Date</th><th>Status</th></tr></thead>
+              <tbody id="myTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  
+  <!-- Footer -->
+  <footer class="footer">
+    <div>Developed with <span class="heart">❤</span> by:</div>
+    <div class="developers">
+      <div class="developer">Muhammad Bilal</div>
+      <div class="developer">Muhammad Yasir</div>
+      <div class="developer">Muhammad Hammad</div>
+      <div class="developer">Khubaib Salman</div>
+    </div>
+    <div style="margin-top: 10px; font-size: 11px; color: #9ca3af;">
+      © 2023 SAMS — Student Attendance Management System
+    </div>
+  </footer>
+</section>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
